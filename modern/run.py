@@ -95,12 +95,17 @@ def score(corpus_rows: list[list[str]], word_map: dict[str, list[str]], *, dim: 
     for _ in range(repetitions):
         labeled_scores = []
         for children in word_map.values():
-            present = [token for token in children if token in dictionary.token2id]
-            if len(present) <= 1:
+            if len(children) <= 1:
                 continue
-            token_a, token_b = rng.sample(present, 2)
-            id_a, id_b = dictionary.token2id[token_a], dictionary.token2id[token_b]
+
+            token_a, token_b = rng.sample(children, 2)
+            if token_a not in dictionary.token2id or token_b not in dictionary.token2id:
+                continue
+
+            id_a = dictionary.token2id[token_a]
+            id_b = dictionary.token2id[token_b]
             labeled_scores.append((1, float(index[terms[id_a]][id_b])))
+
             noise_a, noise_b = rng.sample(range(len(id_to_token)), 2)
             labeled_scores.append((0, float(index[terms[noise_a]][noise_b])))
         aucs.append(binary_auc(labeled_scores))
