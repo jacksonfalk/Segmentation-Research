@@ -153,11 +153,14 @@ def run(args: argparse.Namespace) -> None:
 
         for context in args.contexts:
             agg_rows = aggregate(fine_rows, context)
-            mean_auc, std_auc = score(agg_rows, word_map, dim=args.dim,
-                                      repetitions=args.repetitions, rng=rng)
-            row = (segmentation, language, coarse_name, context, args.dim, mean_auc, std_auc)
-            rows_out.append(row)
-            print("\t".join(map(str, row)))
+            for dim in args.dims:
+                mean_auc, std_auc = score(
+                    agg_rows, word_map, dim=dim,
+                    repetitions=args.repetitions, rng=rng,
+                )
+                row = (segmentation, language, coarse_name, context, dim, mean_auc, std_auc)
+                rows_out.append(row)
+                print("\t".join(map(str, row)))
     with output.open("w", encoding="utf-8") as stream:
         stream.write("Segmentation\tlanguage\tvariation\tcontext\tdimension\tAUC\tStD\n")
         for row in rows_out:
@@ -172,12 +175,18 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument("--corpus-dir", type=Path, help="corpus directory (defaults to legacy/PhonemeDiscovery/corpus)")
     parser.add_argument("--output", type=Path, default=Path("res/modern-results.tsv"))
     parser.add_argument("--contexts", type=int, nargs="+", choices=CONTEXTS, default=[20])
-    parser.add_argument("--dim", type=int, default=200)
+    parser.add_argument(
+        "--dims",
+        type=int,
+        nargs="+",
+        choices=(5, 10, 20, 50, 100, 200, 500),
+        default=[200],
+    )
     parser.add_argument("--repetitions", type=int, default=100)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args(argv)
-    if args.dim < 1 or args.repetitions < 1:
-        parser.error("--dim and --repetitions must be positive")
+    if args.repetitions < 1:
+        parser.error("--repetitions must be positive")
     try:
         run(args)
     except (OSError, ValueError) as exc:
