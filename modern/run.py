@@ -141,9 +141,14 @@ def run(args: argparse.Namespace) -> None:
     language = args.language
     levels = LEVELS[language]
     rows_out = []
+    level_pairs = [
+        (coarse, fine, coarse)
+    for coarse, fine in zip(levels, levels[1:])
+        ]
+    if language == "Eng":
+        level_pairs.append(("phonemic", "split2", "split2"))
 
-    for level_index in range(len(levels) - 1):
-        coarse_name, fine_name = levels[level_index : level_index + 2]
+    for coarse_name, fine_name, variation_name in level_pairs:
         coarse_path = corpus_root / f"corpus_{segmentation}" / f"{coarse_name}.{language}"
         fine_gold_path = corpus_root / "corpus_gold" / f"{fine_name}.{language}"
         coarse_rows = read_lines(coarse_path)
@@ -158,7 +163,7 @@ def run(args: argparse.Namespace) -> None:
                     agg_rows, word_map, dim=dim,
                     repetitions=args.repetitions, rng=rng,
                 )
-                row = (segmentation, language, coarse_name, context, dim, mean_auc, std_auc)
+                row = (segmentation, language, variation_name, context, dim, mean_auc, std_auc)
                 rows_out.append(row)
                 print("\t".join(map(str, row)))
     with output.open("w", encoding="utf-8") as stream:

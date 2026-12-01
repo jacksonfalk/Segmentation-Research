@@ -1,7 +1,7 @@
 from pathlib import Path
 import random
 
-DATA_ROOT = Path(__file__).resolve().parents[1] / 'legacy' / 'PhonemeDiscovery'
+DATA_ROOT = Path(__file__).resolve().parents[1] / 'legacy' / 'PhonemeDiscovery' / 'corpus'
 CONDITIONS = ('gold', 'seg', 'rand')
 SEED = 236148
 BOUNDARY_MARKERS = {'<s>', '</s>'}
